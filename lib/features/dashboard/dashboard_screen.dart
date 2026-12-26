@@ -15,8 +15,9 @@ import '../../domain/models/payment.dart';
 import '../../domain/models/user_role.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
-  const DashboardScreen({super.key, required this.user});
+  const DashboardScreen({super.key, required this.user, this.onNavigate});
   final AppUser user;
+  final void Function(String tabId)? onNavigate;
 
   @override
   ConsumerState<DashboardScreen> createState() => _DashboardScreenState();
@@ -241,7 +242,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           },
         ),
         const SizedBox(height: 16),
-        _QuickActionsCard(isDark: isDark, isOwner: user.role == UserRole.owner),
+        _QuickActionsCard(
+          isDark: isDark,
+          isOwner: user.role == UserRole.owner,
+          onNavigate: widget.onNavigate,
+        ),
         const SizedBox(height: 8),
       ],
     );
@@ -947,16 +952,36 @@ class _BranchPerformanceCard extends StatelessWidget {
 }
 
 class _QuickActionsCard extends StatelessWidget {
-  const _QuickActionsCard({required this.isDark, required this.isOwner});
+  const _QuickActionsCard({
+    required this.isDark,
+    required this.isOwner,
+    this.onNavigate,
+  });
   final bool isDark;
   final bool isOwner;
+  final void Function(String tabId)? onNavigate;
   @override
   Widget build(BuildContext context) {
     final actions = [
-      ('Live Payments', Icons.payments_outlined, 'Review incoming transfers'),
-      ('Add Cash Entry', Icons.add_circle_outline, 'Record manual cash sale'),
-      ('Reconciliation', Icons.fact_check_outlined, 'Check daily totals'),
-      ('Receipts', Icons.receipt_long_outlined, 'View issued receipts'),
+      (
+        'Live Payments',
+        Icons.payments_outlined,
+        'Review incoming transfers',
+        'payments',
+      ),
+      (
+        'Add Cash Entry',
+        Icons.add_circle_outline,
+        'Record manual cash sale',
+        'cashbook',
+      ),
+      (
+        'View Reports',
+        Icons.bar_chart_outlined,
+        'See analytics and reconciliation',
+        'reports',
+      ),
+      ('Receipts', Icons.receipt_long_outlined, 'View issued receipts', 'more'),
     ];
     return AppCard(
       padding: const EdgeInsets.all(18),
@@ -973,7 +998,7 @@ class _QuickActionsCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           const Text(
-            'Common tasks for your role (navigation wired in upcoming modules).',
+            'Common tasks for your role.',
             style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
           ),
           const SizedBox(height: 14),
@@ -982,45 +1007,61 @@ class _QuickActionsCard extends StatelessWidget {
             runSpacing: 10,
             children: [
               for (final a in actions)
-                Container(
-                  width: 220,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? AppColors.darkSurfaceAlt
-                        : const Color(0xFFF9FAFB),
+                Material(
+                  color: Colors.transparent,
+                  child: InkWell(
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: isDark ? AppColors.darkBorder : AppColors.border,
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(a.$2, color: AppColors.primaryDark, size: 20),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              a.$1,
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: isDark ? Colors.white : AppColors.navy,
-                              ),
-                            ),
-                            Text(
-                              a.$3,
-                              style: const TextStyle(
-                                fontSize: 11,
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                          ],
+                    onTap: onNavigate == null ? null : () => onNavigate!(a.$4),
+                    child: Ink(
+                      width: 220,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? AppColors.darkSurfaceAlt
+                            : const Color(0xFFF9FAFB),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: isDark
+                              ? AppColors.darkBorder
+                              : AppColors.border,
                         ),
                       ),
-                    ],
+                      child: Row(
+                        children: [
+                          Icon(a.$2, color: AppColors.primaryDark, size: 20),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  a.$1,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: isDark
+                                        ? Colors.white
+                                        : AppColors.navy,
+                                  ),
+                                ),
+                                Text(
+                                  a.$3,
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Icon(
+                            Icons.chevron_right_rounded,
+                            size: 18,
+                            color: AppColors.textSecondary,
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
             ],

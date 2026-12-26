@@ -41,18 +41,38 @@ class _RoleShellScreenState extends ConsumerState<RoleShellScreen> {
       case UserRole.owner:
       case UserRole.manager:
         return const [
-          ShellTab('dashboard', 'Dashboard', Icons.dashboard_outlined, 'Module 4'),
+          ShellTab('dashboard', 'Home', Icons.home_outlined, 'Module 4'),
           ShellTab('payments', 'Payments', Icons.payments_outlined, 'Module 5'),
-          ShellTab('cashbook', 'Cashbook', Icons.menu_book_outlined, 'Module 7'),
+          ShellTab(
+            'cashbook',
+            'Cashbook',
+            Icons.menu_book_outlined,
+            'Module 7',
+          ),
           ShellTab('reports', 'Reports', Icons.bar_chart_outlined, 'Module 10'),
           ShellTab('more', 'More', Icons.grid_view_outlined, 'More'),
         ];
       case UserRole.cashier:
         return const [
-          ShellTab('payments', 'Payments', Icons.payments_outlined, 'Module 5/6'),
-          ShellTab('receipts', 'Receipts', Icons.receipt_long_outlined, 'Module 9'),
+          ShellTab(
+            'payments',
+            'Payments',
+            Icons.payments_outlined,
+            'Module 5/6',
+          ),
+          ShellTab(
+            'receipts',
+            'Receipts',
+            Icons.receipt_long_outlined,
+            'Module 9',
+          ),
           ShellTab('security', 'Security', Icons.shield_outlined, 'Module 15'),
-          ShellTab('settings', 'Settings', Icons.settings_outlined, 'Module 15'),
+          ShellTab(
+            'settings',
+            'Settings',
+            Icons.settings_outlined,
+            'Module 15',
+          ),
         ];
     }
   }
@@ -93,22 +113,13 @@ class _RoleShellScreenState extends ConsumerState<RoleShellScreen> {
             ),
           ],
         ),
-        actions: [
-          IconButton(
-            tooltip: 'Logout',
-            onPressed: () {
-              ref.read(authProvider.notifier).signOut();
-              context.go(AppRoutes.login);
-            },
-            icon: const Icon(Icons.logout_rounded),
-          ),
-          const SizedBox(width: 4),
-        ],
       ),
       drawer: _AppDrawer(
         userName: user.name,
         role: user.role,
         email: user.email,
+        branchName: user.branchName,
+        businessName: 'Selam Pharmacy',
         onLogout: () {
           Navigator.of(context).pop();
           ref.read(authProvider.notifier).signOut();
@@ -116,7 +127,13 @@ class _RoleShellScreenState extends ConsumerState<RoleShellScreen> {
         },
       ),
       body: tab.id == 'dashboard'
-          ? DashboardScreen(user: user)
+          ? DashboardScreen(
+              user: user,
+              onNavigate: (id) {
+                final i = tabs.indexWhere((t) => t.id == id);
+                if (i != -1) setState(() => _index = i);
+              },
+            )
           : tab.id == 'payments'
           ? (user.role == UserRole.cashier
                 ? CashierHomeScreen(user: user)
@@ -128,10 +145,10 @@ class _RoleShellScreenState extends ConsumerState<RoleShellScreen> {
           : tab.id == 'receipts'
           ? ReceiptsScreen(user: user)
           : tab.id == 'more'
-              ? MoreScreen(user: user)
-              : (tab.id == 'security' || tab.id == 'settings')
-                  ? const SecuritySettingsScreen()
-                  : ListView(
+          ? MoreScreen(user: user)
+          : (tab.id == 'security' || tab.id == 'settings')
+          ? const SecuritySettingsScreen()
+          : ListView(
               padding: const EdgeInsets.all(16),
               children: [
                 _RoleBanner(name: user.name, role: user.role),
@@ -270,11 +287,15 @@ class _AppDrawer extends StatelessWidget {
     required this.userName,
     required this.role,
     required this.email,
+    required this.branchName,
+    required this.businessName,
     required this.onLogout,
   });
   final String userName;
   final UserRole role;
   final String email;
+  final String branchName;
+  final String businessName;
   final VoidCallback onLogout;
 
   @override
@@ -285,43 +306,99 @@ class _AppDrawer extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
+            Container(
+              width: double.infinity,
               padding: const EdgeInsets.all(20),
-              child: Row(
+              color: isDark ? AppColors.darkSurface : AppColors.primaryLight,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const BrandMark(size: 40),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          userName,
+                  Row(
+                    children: [
+                      const BrandMark(size: 42),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          businessName,
                           style: TextStyle(
                             fontWeight: FontWeight.w800,
-                            fontSize: 15,
+                            fontSize: 16,
                             color: isDark ? Colors.white : AppColors.navy,
                           ),
                         ),
-                        Text(
-                          email,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textSecondary,
-                          ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    userName,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 16,
+                      color: isDark ? Colors.white : AppColors.navy,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    email,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      StatusBadge(
+                        label: role.label,
+                        type: StatusBadgeType.info,
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
                         ),
-                      ],
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.store_outlined,
+                              size: 14,
+                              color: AppColors.primaryDark,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              branchName,
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.primaryDark,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'Active branch: $branchName',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: StatusBadge(label: role.label, type: StatusBadgeType.info),
-            ),
-            const SizedBox(height: 16),
-            const Divider(),
+            const Divider(height: 1),
             ListTile(
               leading: const Icon(Icons.logout_rounded, color: AppColors.error),
               title: const Text(

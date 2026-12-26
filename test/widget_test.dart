@@ -111,14 +111,16 @@ void main() {
     await tester.tap(find.text('Owner').first);
     await tester.pumpAndSettle();
 
-    expect(find.text('Dashboard'), findsWidgets);
+    expect(find.text('Home'), findsWidgets);
     expect(find.textContaining('Selam Pharmacy'), findsWidgets);
     expect(
       find.textContaining("Owner's Private Account Balance"),
       findsOneWidget,
     );
 
-    await tester.tap(find.byTooltip('Logout'));
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Log out').last);
     await tester.pumpAndSettle();
     expect(find.text('Welcome back'), findsOneWidget);
   });
@@ -154,7 +156,7 @@ void main() {
     await tester.tap(find.text('Manager').first);
     await tester.pumpAndSettle();
 
-    expect(find.text('Dashboard'), findsWidgets);
+    expect(find.text('Home'), findsWidgets);
     expect(find.textContaining('Selam Pharmacy'), findsWidgets);
     expect(
       find.textContaining("Owner's Private Account Balance"),
