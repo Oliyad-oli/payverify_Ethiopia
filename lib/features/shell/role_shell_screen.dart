@@ -10,6 +10,7 @@ import '../../core/widgets/status_badge.dart';
 import '../../domain/models/user_role.dart';
 import '../../shared/providers/auth_provider.dart';
 import '../dashboard/dashboard_screen.dart';
+import '../payments/payments_screen.dart';
 
 class ShellTab {
   const ShellTab(this.id, this.label, this.icon, this.moduleLabel);
@@ -150,6 +151,12 @@ class _RoleShellScreenState extends ConsumerState<RoleShellScreen> {
       ),
       body: tab.id == 'dashboard'
           ? DashboardScreen(user: user)
+          : tab.id == 'payments'
+          ? (user.role == UserRole.cashier
+                ? CashierHomeScreen(user: user)
+                : PaymentsScreen(user: user))
+          : tab.id == 'cashbook'
+          ? CashbookScreen(user: user)
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
