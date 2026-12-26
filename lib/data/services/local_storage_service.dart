@@ -7,6 +7,7 @@ class LocalStorageService {
 
   static const String _hasSeenOnboardingKey = 'has_seen_onboarding';
   static const String _themeModeKey = 'theme_mode';
+  static const String _registrationDraftKey = 'registration_draft';
 
   bool get hasSeenOnboarding => _prefs.getBool(_hasSeenOnboardingKey) ?? false;
 
@@ -18,5 +19,15 @@ class LocalStorageService {
 
   Future<void> setThemeMode(String value) async {
     await _prefs.setString(_themeModeKey, value);
+  }
+
+  String? getRegistrationDraft() => _prefs.getString(_registrationDraftKey);
+
+  Future<void> saveRegistrationDraft(String json) async {
+    await _prefs.setString(_registrationDraftKey, json);
+  }
+
+  Future<void> clearRegistrationDraft() async {
+    await _prefs.remove(_registrationDraftKey);
   }
 }
