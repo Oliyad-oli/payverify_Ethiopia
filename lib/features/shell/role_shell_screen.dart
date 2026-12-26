@@ -13,6 +13,9 @@ import '../dashboard/dashboard_screen.dart';
 import '../payments/payments_screen.dart';
 import '../cashier/cashier_home_screen.dart';
 import '../cashbook/cashbook_screen.dart';
+import '../reports/reports_screen.dart';
+import '../receipts/receipts_screen.dart';
+import '../settings/more_screen.dart';
 
 class ShellTab {
   const ShellTab(this.id, this.label, this.icon, this.moduleLabel);
@@ -35,60 +38,20 @@ class _RoleShellScreenState extends ConsumerState<RoleShellScreen> {
   List<ShellTab> _tabsFor(UserRole role) {
     switch (role) {
       case UserRole.owner:
-        return const [
-          ShellTab(
-            'dashboard',
-            'Dashboard',
-            Icons.dashboard_outlined,
-            'Module 4',
-          ),
-          ShellTab('payments', 'Payments', Icons.payments_outlined, 'Module 5'),
-          ShellTab(
-            'cashbook',
-            'Cashbook',
-            Icons.menu_book_outlined,
-            'Module 7',
-          ),
-          ShellTab('more', 'More', Icons.grid_view_outlined, 'Modules 8-15'),
-        ];
       case UserRole.manager:
         return const [
-          ShellTab(
-            'dashboard',
-            'Dashboard',
-            Icons.dashboard_outlined,
-            'Module 4',
-          ),
+          ShellTab('dashboard', 'Dashboard', Icons.dashboard_outlined, 'Module 4'),
           ShellTab('payments', 'Payments', Icons.payments_outlined, 'Module 5'),
-          ShellTab(
-            'cashbook',
-            'Cashbook',
-            Icons.menu_book_outlined,
-            'Module 7',
-          ),
-          ShellTab('more', 'More', Icons.grid_view_outlined, 'Modules 8-15'),
+          ShellTab('cashbook', 'Cashbook', Icons.menu_book_outlined, 'Module 7'),
+          ShellTab('reports', 'Reports', Icons.bar_chart_outlined, 'Module 10'),
+          ShellTab('more', 'More', Icons.grid_view_outlined, 'More'),
         ];
       case UserRole.cashier:
         return const [
-          ShellTab(
-            'payments',
-            'Payments',
-            Icons.payments_outlined,
-            'Module 5/6',
-          ),
-          ShellTab(
-            'receipts',
-            'Receipts',
-            Icons.receipt_long_outlined,
-            'Module 9',
-          ),
+          ShellTab('payments', 'Payments', Icons.payments_outlined, 'Module 5/6'),
+          ShellTab('receipts', 'Receipts', Icons.receipt_long_outlined, 'Module 9'),
           ShellTab('security', 'Security', Icons.shield_outlined, 'Module 15'),
-          ShellTab(
-            'settings',
-            'Settings',
-            Icons.settings_outlined,
-            'Module 15',
-          ),
+          ShellTab('settings', 'Settings', Icons.settings_outlined, 'Module 15'),
         ];
     }
   }
@@ -159,7 +122,13 @@ class _RoleShellScreenState extends ConsumerState<RoleShellScreen> {
                 : PaymentsScreen(user: user))
           : tab.id == 'cashbook'
           ? CashbookScreen(user: user)
-          : ListView(
+          : tab.id == 'reports'
+          ? ReportsScreen(user: user)
+          : tab.id == 'receipts'
+          ? ReceiptsScreen(user: user)
+          : tab.id == 'more'
+              ? MoreScreen(user: user)
+              : ListView(
               padding: const EdgeInsets.all(16),
               children: [
                 _RoleBanner(name: user.name, role: user.role),
