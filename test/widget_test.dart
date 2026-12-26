@@ -94,11 +94,26 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Dashboard'), findsWidgets);
-    expect(find.textContaining('Oliad Dandena'), findsOneWidget);
+    expect(find.textContaining('Selam Pharmacy'), findsWidgets);
+    expect(find.textContaining("Owner's Private Account Balance"), findsOneWidget);
 
     await tester.tap(find.byTooltip('Logout'));
     await tester.pumpAndSettle();
     expect(find.text('Welcome back'), findsOneWidget);
+  });
+
+  testWidgets('Manager dashboard hides owner balance', (WidgetTester tester) async {
+    await tester.pumpWidget(await buildApp(seenOnboarding: true));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1300));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Manager').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Dashboard'), findsWidgets);
+    expect(find.textContaining('Selam Pharmacy'), findsWidgets);
+    expect(find.textContaining("Owner's Private Account Balance"), findsNothing);
   });
 
   testWidgets('Registration entry point opens wizard and validates step 1', (WidgetTester tester) async {

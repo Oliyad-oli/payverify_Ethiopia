@@ -9,6 +9,7 @@ import '../../core/widgets/brand_mark.dart';
 import '../../core/widgets/status_badge.dart';
 import '../../domain/models/user_role.dart';
 import '../../shared/providers/auth_provider.dart';
+import '../dashboard/dashboard_screen.dart';
 
 class ShellTab {
   const ShellTab(this.id, this.label, this.icon, this.moduleLabel);
@@ -147,72 +148,78 @@ class _RoleShellScreenState extends ConsumerState<RoleShellScreen> {
           context.go(AppRoutes.login);
         },
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          _RoleBanner(name: user.name, role: user.role),
-          const SizedBox(height: 16),
-          AppCard(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      body: tab.id == 'dashboard'
+          ? DashboardScreen(user: user)
+          : ListView(
+              padding: const EdgeInsets.all(16),
               children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? AppColors.primaryDark.withValues(alpha: 0.18)
-                            : AppColors.primaryLight,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(tab.icon, color: AppColors.primaryDark),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                _RoleBanner(name: user.name, role: user.role),
+                const SizedBox(height: 16),
+                AppCard(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
                         children: [
-                          Text(
-                            tab.label,
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                              color: isDark ? Colors.white : AppColors.navy,
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? AppColors.primaryDark.withValues(
+                                      alpha: 0.18,
+                                    )
+                                  : AppColors.primaryLight,
+                              borderRadius: BorderRadius.circular(12),
                             ),
+                            child: Icon(tab.icon, color: AppColors.primaryDark),
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '${tab.moduleLabel} will be implemented next.',
-                            style: const TextStyle(
-                              fontSize: 13,
-                              color: AppColors.textSecondary,
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  tab.label,
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w800,
+                                    color: isDark
+                                        ? Colors.white
+                                        : AppColors.navy,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '${tab.moduleLabel} will be implemented next.',
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'This is a role-appropriate Module 2 shell. Navigation and logout are functional; module content will be added in the scheduled modules.',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: AppColors.textSecondary,
-                    height: 1.5,
+                      const SizedBox(height: 16),
+                      const Text(
+                        'This is a role-appropriate shell. Navigation and logout are functional; module content will be added in the scheduled modules.',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                          height: 1.5,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
+                const SizedBox(height: 16),
+                if (tab.id == 'more') _MoreMenu(role: user.role),
+                if (tab.id != 'more') _PlaceholderList(tab: tab),
               ],
             ),
-          ),
-          const SizedBox(height: 16),
-          if (tab.id == 'more') _MoreMenu(role: user.role),
-          if (tab.id != 'more') _PlaceholderList(tab: tab),
-        ],
-      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
