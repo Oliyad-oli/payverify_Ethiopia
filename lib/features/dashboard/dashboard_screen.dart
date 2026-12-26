@@ -8,6 +8,7 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/provider_avatar.dart';
 import '../../core/widgets/status_badge.dart';
 import '../../data/mock/mock_dashboard_data.dart';
+import '../../shared/providers/payments_provider.dart';
 import '../../domain/models/app_user.dart';
 import '../../domain/models/cashbook_entry.dart';
 import '../../domain/models/payment.dart';
@@ -32,7 +33,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final user = widget.user;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final business = MockDashboardData.business;
-    final allPayments = MockDashboardData.payments();
+    final allPayments = ref.watch(paymentsProvider);
     final allCashbook = MockDashboardData.cashbook();
     final branches = MockDashboardData.branches;
 
