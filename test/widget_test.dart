@@ -16,7 +16,9 @@ void main() {
   });
 
   Future<Widget> buildApp({bool seenOnboarding = false}) async {
-    SharedPreferences.setMockInitialValues({'has_seen_onboarding': seenOnboarding});
+    SharedPreferences.setMockInitialValues({
+      'has_seen_onboarding': seenOnboarding,
+    });
     final prefs = await SharedPreferences.getInstance();
     return ProviderScope(
       overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
@@ -24,7 +26,9 @@ void main() {
     );
   }
 
-  testWidgets('Splash routes to onboarding when not seen', (WidgetTester tester) async {
+  testWidgets('Splash routes to onboarding when not seen', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(await buildApp(seenOnboarding: false));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 1300));
@@ -34,7 +38,9 @@ void main() {
     expect(find.text('Next'), findsOneWidget);
   });
 
-  testWidgets('Splash routes to login when onboarding already seen', (WidgetTester tester) async {
+  testWidgets('Splash routes to login when onboarding already seen', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(await buildApp(seenOnboarding: true));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 1300));
@@ -44,7 +50,9 @@ void main() {
     expect(find.text('Log In'), findsOneWidget);
   });
 
-  testWidgets('Onboarding skip persists state and goes to login', (WidgetTester tester) async {
+  testWidgets('Onboarding skip persists state and goes to login', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(await buildApp(seenOnboarding: false));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 1300));
@@ -58,7 +66,9 @@ void main() {
     expect(prefs.getBool('has_seen_onboarding'), isTrue);
   });
 
-  testWidgets('Login shows validation errors for invalid input', (WidgetTester tester) async {
+  testWidgets('Login shows validation errors for invalid input', (
+    WidgetTester tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     await tester.pumpWidget(
@@ -80,11 +90,19 @@ void main() {
     await tester.tap(find.text('Log In'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Enter a valid email or Ethiopian phone number'), findsOneWidget);
-    expect(find.textContaining('Password must be at least 6 characters'), findsOneWidget);
+    expect(
+      find.textContaining('Enter a valid email or Ethiopian phone number'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Password must be at least 6 characters'),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('Mock owner login opens owner shell and logout works', (WidgetTester tester) async {
+  testWidgets('Mock owner login opens owner shell and logout works', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(await buildApp(seenOnboarding: true));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 1300));
@@ -95,14 +113,39 @@ void main() {
 
     expect(find.text('Dashboard'), findsWidgets);
     expect(find.textContaining('Selam Pharmacy'), findsWidgets);
-    expect(find.textContaining("Owner's Private Account Balance"), findsOneWidget);
+    expect(
+      find.textContaining("Owner's Private Account Balance"),
+      findsOneWidget,
+    );
 
     await tester.tap(find.byTooltip('Logout'));
     await tester.pumpAndSettle();
     expect(find.text('Welcome back'), findsOneWidget);
   });
 
-  testWidgets('Manager dashboard hides owner balance', (WidgetTester tester) async {
+  testWidgets('Cashier home hides owner balance and shows claim workflow', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(await buildApp(seenOnboarding: true));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1300));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Cashier').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cashier Desk'), findsOneWidget);
+    expect(find.text('Mark as Claimed'), findsWidgets);
+    expect(find.textContaining('owner balance hidden'), findsOneWidget);
+    expect(
+      find.textContaining("Owner's Private Account Balance"),
+      findsNothing,
+    );
+  });
+
+  testWidgets('Manager dashboard hides owner balance', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(await buildApp(seenOnboarding: true));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 1300));
@@ -113,10 +156,15 @@ void main() {
 
     expect(find.text('Dashboard'), findsWidgets);
     expect(find.textContaining('Selam Pharmacy'), findsWidgets);
-    expect(find.textContaining("Owner's Private Account Balance"), findsNothing);
+    expect(
+      find.textContaining("Owner's Private Account Balance"),
+      findsNothing,
+    );
   });
 
-  testWidgets('Registration entry point opens wizard and validates step 1', (WidgetTester tester) async {
+  testWidgets('Registration entry point opens wizard and validates step 1', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(await buildApp(seenOnboarding: true));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 1300));
