@@ -16,6 +16,7 @@ import '../cashbook/cashbook_screen.dart';
 import '../reports/reports_screen.dart';
 import '../receipts/receipts_screen.dart';
 import '../settings/more_screen.dart';
+import '../security/security_settings_screen.dart';
 
 class ShellTab {
   const ShellTab(this.id, this.label, this.icon, this.moduleLabel);
@@ -128,7 +129,9 @@ class _RoleShellScreenState extends ConsumerState<RoleShellScreen> {
           ? ReceiptsScreen(user: user)
           : tab.id == 'more'
               ? MoreScreen(user: user)
-              : ListView(
+              : (tab.id == 'security' || tab.id == 'settings')
+                  ? const SecuritySettingsScreen()
+                  : ListView(
               padding: const EdgeInsets.all(16),
               children: [
                 _RoleBanner(name: user.name, role: user.role),
