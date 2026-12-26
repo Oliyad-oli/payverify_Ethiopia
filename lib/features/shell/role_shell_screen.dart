@@ -11,6 +11,7 @@ import '../../domain/models/user_role.dart';
 import '../../shared/providers/auth_provider.dart';
 import '../dashboard/dashboard_screen.dart';
 import '../payments/payments_screen.dart';
+import '../cashier/cashier_home_screen.dart';
 
 class ShellTab {
   const ShellTab(this.id, this.label, this.icon, this.moduleLabel);
