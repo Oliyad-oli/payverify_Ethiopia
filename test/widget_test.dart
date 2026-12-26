@@ -1,21 +1,104 @@
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:payverify_ethiopia/app/app.dart';
+import 'package:payverify_ethiopia/app/router/app_router.dart';
+import 'package:payverify_ethiopia/app/theme/app_theme.dart';
+import 'package:payverify_ethiopia/features/authentication/login_screen.dart';
+import 'package:payverify_ethiopia/shared/providers/app_providers.dart';
 
 void main() {
   setUp(() {
     GoogleFonts.config.allowRuntimeFetching = false;
+    SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('App boots and shows foundation screen', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(const ProviderScope(child: PayVerifyApp()));
+  Future<Widget> buildApp({bool seenOnboarding = false}) async {
+    SharedPreferences.setMockInitialValues({'has_seen_onboarding': seenOnboarding});
+    final prefs = await SharedPreferences.getInstance();
+    return ProviderScope(
+      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      child: const PayVerifyApp(),
+    );
+  }
+
+  testWidgets('Splash routes to onboarding when not seen', (WidgetTester tester) async {
+    await tester.pumpWidget(await buildApp(seenOnboarding: false));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1300));
     await tester.pumpAndSettle();
 
-    expect(find.text('PayVerify Ethiopia'), findsWidgets);
-    expect(find.text('Know Every Payment Is Real.'), findsOneWidget);
+    expect(find.text('Verify Every Payment'), findsOneWidget);
+    expect(find.text('Next'), findsOneWidget);
+  });
+
+  testWidgets('Splash routes to login when onboarding already seen', (WidgetTester tester) async {
+    await tester.pumpWidget(await buildApp(seenOnboarding: true));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1300));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('Log In'), findsOneWidget);
+  });
+
+  testWidgets('Onboarding skip persists state and goes to login', (WidgetTester tester) async {
+    await tester.pumpWidget(await buildApp(seenOnboarding: false));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1300));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Skip').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Welcome back'), findsOneWidget);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool('has_seen_onboarding'), isTrue);
+  });
+
+  testWidgets('Login shows validation errors for invalid input', (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: const Scaffold(body: LoginScreen()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Clear prefilled values then submit.
+    final fields = find.byType(TextFormField);
+    expect(fields, findsNWidgets(2));
+    await tester.enterText(fields.at(0), 'bad-email');
+    await tester.enterText(fields.at(1), '123');
+    await tester.tap(find.text('Log In'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Enter a valid email or Ethiopian phone number'), findsOneWidget);
+    expect(find.textContaining('Password must be at least 6 characters'), findsOneWidget);
+  });
+
+  testWidgets('Mock owner login opens owner shell and logout works', (WidgetTester tester) async {
+    await tester.pumpWidget(await buildApp(seenOnboarding: true));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1300));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Owner').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Dashboard'), findsWidgets);
+    expect(find.textContaining('Oliad Dandena'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Logout'));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome back'), findsOneWidget);
   });
 }

@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-
 enum StatusBadgeType {
   verified,
   claimed,

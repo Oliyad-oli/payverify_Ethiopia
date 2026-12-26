@@ -50,3 +50,4 @@ flutter run
 - Phase A uses local mock data only.
 - No Supabase credentials or live backend are configured.
 - Frontend role visibility is prototype-only; real authorization will be enforced in Phase B with Supabase RLS.
+flutter run -d chrome
