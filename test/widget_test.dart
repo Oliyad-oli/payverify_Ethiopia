@@ -5,7 +5,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:payverify_ethiopia/app/app.dart';
-import 'package:payverify_ethiopia/app/router/app_router.dart';
 import 'package:payverify_ethiopia/app/theme/app_theme.dart';
 import 'package:payverify_ethiopia/features/authentication/login_screen.dart';
 import 'package:payverify_ethiopia/shared/providers/app_providers.dart';
@@ -100,5 +99,27 @@ void main() {
     await tester.tap(find.byTooltip('Logout'));
     await tester.pumpAndSettle();
     expect(find.text('Welcome back'), findsOneWidget);
+  });
+
+  testWidgets('Registration entry point opens wizard and validates step 1', (WidgetTester tester) async {
+    await tester.pumpWidget(await buildApp(seenOnboarding: true));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1300));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Create account'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Create account'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Register your business'), findsOneWidget);
+    expect(find.textContaining('Step 1 of 4'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Continue'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(find.text('Business name is required.'), findsOneWidget);
+    expect(find.text('Owner name is required.'), findsOneWidget);
   });
 }
