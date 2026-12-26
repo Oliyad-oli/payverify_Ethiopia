@@ -12,6 +12,7 @@ import '../staff/management_screen.dart';
 import '../notifications/notifications_screen.dart';
 import '../security/security_settings_screen.dart';
 import '../subscriptions/subscriptions_screen.dart';
+import 'profile_screen.dart';
 
 class MoreScreen extends ConsumerWidget {
   const MoreScreen({super.key, required this.user});
@@ -26,6 +27,8 @@ class MoreScreen extends ConsumerWidget {
       Text('${user.name} · ${user.role.label}', style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
       const SizedBox(height: 16),
       AppCard(padding: EdgeInsets.zero, child: Column(children:[
+        tile(Icons.person_outline_rounded,'Profile','Your account and business info', ()=>Navigator.of(context).push(MaterialPageRoute(builder: (_)=>Scaffold(appBar: AppBar(title: const Text('Profile')), body: ProfileScreen(user:user))))),
+        const Divider(height:1),
         tile(Icons.notifications_outlined,'Notifications','Alerts, claims, and security reminders', ()=>Navigator.of(context).push(MaterialPageRoute(builder: (_)=>Scaffold(appBar: AppBar(title: const Text('Notifications')), body: NotificationsScreen(user:user))))),
         const Divider(height:1),
         tile(Icons.receipt_long_outlined,'Receipts','View and share receipt proofs', ()=>Navigator.of(context).push(MaterialPageRoute(builder: (_)=>Scaffold(appBar: AppBar(title: const Text('Receipts')), body: ReceiptsScreen(user:user))))),
