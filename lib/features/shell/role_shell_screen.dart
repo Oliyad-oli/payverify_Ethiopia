@@ -9,6 +9,8 @@ import '../../core/widgets/brand_mark.dart';
 import '../../core/widgets/status_badge.dart';
 import '../../domain/models/user_role.dart';
 import '../../shared/providers/auth_provider.dart';
+import '../../shared/providers/notifications_provider.dart';
+import '../notifications/notifications_screen.dart';
 import '../dashboard/dashboard_screen.dart';
 import '../payments/payments_screen.dart';
 import '../cashier/cashier_home_screen.dart';
@@ -91,28 +93,77 @@ class _RoleShellScreenState extends ConsumerState<RoleShellScreen> {
     if (_index >= tabs.length) _index = 0;
     final tab = tabs[_index];
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final unread = ref
+        .watch(notificationsProvider)
+        .where((n) => !n.read)
+        .length;
 
     return Scaffold(
       appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              tab.label,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-            ),
-            Text(
-              '${user.branchName} · ${user.role.label}',
-              style: TextStyle(
-                fontSize: 11,
-                color: isDark
-                    ? AppColors.darkTextSecondary
-                    : AppColors.textSecondary,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
+        centerTitle: true,
+        title: Text(
+          tab.label,
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w800,
+            color: isDark ? Colors.white : AppColors.navy,
+            letterSpacing: -0.2,
+          ),
         ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                IconButton(
+                  tooltip: 'Notifications',
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => Scaffold(
+                        appBar: AppBar(title: const Text('Notifications')),
+                        body: NotificationsScreen(user: user),
+                      ),
+                    ),
+                  ),
+                  icon: Icon(
+                    Icons.notifications_none_rounded,
+                    color: isDark ? Colors.white : AppColors.navy,
+                  ),
+                ),
+                if (unread > 0)
+                  Positioned(
+                    right: 6,
+                    top: 6,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 5,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.error,
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: isDark ? AppColors.darkSurface : Colors.white,
+                          width: 1.5,
+                        ),
+                      ),
+                      constraints: const BoxConstraints(minWidth: 18),
+                      child: Text(
+                        '$unread',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 9,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
       ),
       drawer: _AppDrawer(
         userName: user.name,

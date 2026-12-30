@@ -1,68 +1,184 @@
-import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../app/theme/app_colors.dart';
-import '../../core/formatters/app_formatters.dart';
-import '../../core/widgets/app_card.dart';
-import '../../data/mock/mock_dashboard_data.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class SubscriptionsScreen extends StatefulWidget {
+import '../../core/widgets/app_card.dart';
+import '../../domain/models/subscription_plan.dart';
+import '../../shared/providers/subscription_provider.dart';
+
+class SubscriptionsScreen extends ConsumerStatefulWidget {
   const SubscriptionsScreen({super.key});
   @override
-  State<SubscriptionsScreen> createState() => _SubscriptionsScreenState();
+  ConsumerState<SubscriptionsScreen> createState() => _SubscriptionsScreenState();
 }
 
-class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
-  String _active = MockDashboardData.business.activePlan;
-  final Map<String, bool> _check = {
-    'Verify a real payment': true,
-    'Claim a payment as cashier': true,
-    'Add a manual cash sale': false,
-    'Complete daily reconciliation': false,
-    'Invite a staff member': false,
-  };
+class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
+  bool _yearly = false;
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final plans = const [
-      ('starter','Starter',2500,'For single-counter businesses',['1 branch','1 cashier account','Verified payments list','Manual cashbook']),
-      ('business','Business',5000,'For growing pharmacies/shops',['Up to 3 branches','Managers + cashiers','Reconciliation & reports','Receipt sharing']),
-      ('enterprise','Enterprise',9000,'For multi-branch operations',['Unlimited branches','Advanced controls','Priority support','Custom onboarding']),
-    ];
-    return ListView(padding: const EdgeInsets.all(16), children: [
-      Text('Pricing & Subscription', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: isDark ? Colors.white : AppColors.navy)),
-      const SizedBox(height: 4),
-      Text('Simple ETB monthly plans. Active plan: $_active (${MockDashboardData.business.trialDaysRemaining} days trial left).', style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-      const SizedBox(height: 14),
-      ...plans.map((p)=>Padding(padding: const EdgeInsets.only(bottom:12), child: AppCard(padding: const EdgeInsets.all(16), borderColor: _active==p.$1 ? AppColors.primary : null, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children:[
-        Row(children:[Expanded(child: Text(p.$2, style: TextStyle(fontSize:18,fontWeight: FontWeight.w800,color:isDark?Colors.white:AppColors.navy))), if(_active==p.$1) Container(padding: const EdgeInsets.symmetric(horizontal:10,vertical:6), decoration: BoxDecoration(color: AppColors.primaryLight,borderRadius: BorderRadius.circular(999)), child: const Text('Active', style: TextStyle(fontSize:11,fontWeight: FontWeight.w700,color: AppColors.primaryDark)))]),
-        const SizedBox(height:4),
-        Text('${AppFormatters.etb(p.$3.toDouble())}/month', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.primaryDark)),
-        const SizedBox(height:4),
-        Text(p.$4, style: const TextStyle(fontSize:12,color: AppColors.textSecondary)),
-        const SizedBox(height:10),
-        ...p.$5.map((f)=>Padding(padding: const EdgeInsets.only(bottom:6), child: Row(children:[const Icon(Icons.check_circle, size:16,color: AppColors.primary), const SizedBox(width:8), Expanded(child: Text(f, style: const TextStyle(fontSize:12,color: AppColors.textSecondary)))]))),
-        const SizedBox(height:8),
-        SizedBox(width: double.infinity, child: _active==p.$1 ? OutlinedButton(onPressed:null, child: const Text('Current plan')) : ElevatedButton(onPressed: ()=>setState(()=>_active=p.$1), child: Text('Choose ${p.$2}'))),
-      ])))),
-      const SizedBox(height: 8),
-      AppCard(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children:[
-        Text('Illustrative ROI', style: TextStyle(fontSize:16,fontWeight: FontWeight.w800,color:isDark?Colors.white:AppColors.navy)),
-        const SizedBox(height: 10),
-        SizedBox(height: 200, child: BarChart(BarChartData(maxY: 100000, borderData: FlBorderData(show:false), gridData: const FlGridData(show:true, drawVerticalLine:false), titlesData: FlTitlesData(topTitles: const AxisTitles(sideTitles: SideTitles(showTitles:false)), rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles:false)), leftTitles: AxisTitles(sideTitles: SideTitles(showTitles:true,reservedSize:40, getTitlesWidget:(v,_)=>Text('${(v/1000).toStringAsFixed(0)}k', style: const TextStyle(fontSize:10,color:AppColors.textSecondary)))), bottomTitles: AxisTitles(sideTitles: SideTitles(showTitles:true, getTitlesWidget:(v,_){ const labels=['Starter','Business','Enterprise']; final i=v.toInt(); if(i<0||i>=labels.length) return const SizedBox.shrink(); return Padding(padding: const EdgeInsets.only(top:6), child: Text(labels[i], style: const TextStyle(fontSize:10,color:AppColors.textSecondary))); }))), barGroups: [
-          BarChartGroupData(x:0, barRods:[BarChartRodData(toY:2500,color:AppColors.primary.withValues(alpha:0.35),width:14,borderRadius: const BorderRadius.vertical(top:Radius.circular(4))), BarChartRodData(toY:25000,color:AppColors.primary,width:14,borderRadius: const BorderRadius.vertical(top:Radius.circular(4)))]),
-          BarChartGroupData(x:1, barRods:[BarChartRodData(toY:5000,color:AppColors.primary.withValues(alpha:0.35),width:14,borderRadius: const BorderRadius.vertical(top:Radius.circular(4))), BarChartRodData(toY:60000,color:AppColors.primary,width:14,borderRadius: const BorderRadius.vertical(top:Radius.circular(4)))]),
-          BarChartGroupData(x:2, barRods:[BarChartRodData(toY:9000,color:AppColors.primary.withValues(alpha:0.35),width:14,borderRadius: const BorderRadius.vertical(top:Radius.circular(4))), BarChartRodData(toY:90000,color:AppColors.primary,width:14,borderRadius: const BorderRadius.vertical(top:Radius.circular(4)))]),
-        ]))),
-        const SizedBox(height:8),
-        const Text('Light = plan price, dark = illustrative monthly protected value (demo).', style: TextStyle(fontSize:11,color:AppColors.textSecondary)),
-      ])),
-      const SizedBox(height: 14),
-      AppCard(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children:[
-        Text('Trial checklist', style: TextStyle(fontSize:16,fontWeight: FontWeight.w800,color:isDark?Colors.white:AppColors.navy)),
-        const SizedBox(height: 8),
-        ..._check.keys.map((k)=>CheckboxListTile(contentPadding: EdgeInsets.zero, value:_check[k], onChanged:(v)=>setState(()=>_check[k]=v??false), title: Text(k, style: const TextStyle(fontSize:13)), controlAffinity: ListTileControlAffinity.leading, activeColor: AppColors.primary)),
-      ])),
-    ]);
+    final sub = ref.watch(subscriptionProvider);
+    final active = SubscriptionPlans.byId(sub.activePlan);
+    return Container(
+      color: const Color(0xFFF4F7F6),
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const Text('Subscription Plans', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Color(0xFF111827), letterSpacing: -0.3)),
+          const SizedBox(height: 4),
+          const Text('Simple flat monthly plans in Ethiopian birr. No setup fee, no percentage on sales.', style: TextStyle(fontSize: 13, color: Color(0xFF4B5563), height: 1.5)),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(color: const Color(0xFFE6F5EF), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFFBFE6D6))),
+            child: Row(children: [
+              const Icon(Icons.verified_rounded, color: Color(0xFF0E7C54), size: 20),
+              const SizedBox(width: 10),
+              Expanded(child: Text(sub.isTrial ? '${active.name} plan · ${sub.trialDaysRemaining} days left in free trial' : '${active.name} plan active', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF0E7C54)))),
+            ]),
+          ),
+          const SizedBox(height: 14),
+          Center(
+            child: Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(999), border: Border.all(color: const Color(0xFFE5ECE9))),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                _toggle('Monthly', !_yearly, () => setState(() => _yearly = false)),
+                _toggle('Yearly', _yearly, () => setState(() => _yearly = true)),
+              ]),
+            ),
+          ),
+          if (_yearly) ...[
+            const SizedBox(height: 10),
+            const Text('Annual billing is available by contacting PayVerify sales. Monthly prices shown below are from the official proposal.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Color(0xFF4B5563))),
+          ],
+          const SizedBox(height: 16),
+          for (final plan in SubscriptionPlans.all) ...[
+            _PlanCard(plan: plan, active: sub.activePlan == plan.id, yearly: _yearly, onSelect: () => _openPayment(plan)),
+            const SizedBox(height: 12),
+          ],
+          const SizedBox(height: 4),
+          AppCard(padding: const EdgeInsets.all(16), borderColor: const Color(0xFFE5ECE9), child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Included on every plan', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF111827))),
+            SizedBox(height: 10),
+            _Bullet('14-day free trial and 0 ETB setup fee'),
+            _Bullet('Live 1 ETB test transfer at setup'),
+            _Bullet('Real-time Telegram alerts and daily summaries'),
+            _Bullet('Owner’s balance hidden from cashiers'),
+            _Bullet('Manual cash entry and end-of-day reconciliation'),
+          ])),
+          const SizedBox(height: 12),
+        ],
+      ),
+    );
+  }
+
+  Widget _toggle(String label, bool active, VoidCallback onTap) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(999),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+        decoration: BoxDecoration(color: active ? const Color(0xFF0E7C54) : Colors.transparent, borderRadius: BorderRadius.circular(999)),
+        child: Text(label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: active ? Colors.white : const Color(0xFF4B5563))),
+      ),
+    );
+  }
+
+  Future<void> _openPayment(PlanDefinition plan) async {
+    final method = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: Colors.white,
+      builder: (ctx) => SafeArea(child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Upgrade to ${plan.name}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Color(0xFF111827))),
+          const SizedBox(height: 6),
+          Text('${plan.monthlyPriceLabel}/month · ${plan.bestFor}', style: const TextStyle(fontSize: 13, color: Color(0xFF4B5563))),
+          const SizedBox(height: 16),
+          const Text('Choose payment method (Ethiopia)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF111827))),
+          const SizedBox(height: 10),
+          _PayMethod(icon: Icons.phone_android_rounded, color: const Color(0xFF1D74F5), label: 'Telebirr', value: 'Telebirr'),
+          _PayMethod(icon: Icons.account_balance_wallet_outlined, color: const Color(0xFF8E1C4A), label: 'CBE Birr', value: 'CBE Birr'),
+          _PayMethod(icon: Icons.account_balance_outlined, color: const Color(0xFF2563EB), label: 'Bank Transfer', value: 'Bank Transfer'),
+          const SizedBox(height: 8),
+          const Text('Demo flow: selecting a method will confirm the plan locally. Real payment integration comes in backend phase.', style: TextStyle(fontSize: 11, color: Color(0xFF667085), height: 1.5)),
+        ]),
+      )),
+    );
+    if (method == null || !mounted) return;
+    ref.read(subscriptionProvider.notifier).selectPlan(plan.id);
+    if (!mounted) return;
+    showDialog<void>(context: context, builder: (ctx) => AlertDialog(
+      title: const Text('Subscription updated'),
+      content: Text('${plan.name} plan selected.\n\nPayment method: $method\nAmount: ${plan.monthlyPriceLabel}/month\n\nIn production this will initiate $method payment and activate after confirmation.'),
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK'))],
+    ));
+  }
+}
+
+class _PayMethod extends StatelessWidget {
+  const _PayMethod({required this.icon, required this.color, required this.label, required this.value});
+  final IconData icon; final Color color; final String label; final String value;
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: InkWell(
+        onTap: () => Navigator.pop(context, value),
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFE5ECE9)), color: Colors.white),
+          child: Row(children: [Container(width: 38, height: 38, decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)), child: Icon(icon, color: color, size: 20)), const SizedBox(width: 12), Expanded(child: Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF111827)))), const Icon(Icons.chevron_right_rounded, color: Color(0xFF667085))]),
+        ),
+      ),
+    );
+  }
+}
+
+class _PlanCard extends StatelessWidget {
+  const _PlanCard({required this.plan, required this.active, required this.yearly, required this.onSelect});
+  final PlanDefinition plan; final bool active; final bool yearly; final VoidCallback onSelect;
+  @override
+  Widget build(BuildContext context) {
+    final highlight = plan.recommended;
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: highlight ? const Color(0xFF0E7C54) : const Color(0xFFE5ECE9), width: highlight ? 2 : 1), boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: 8, offset: const Offset(0, 2))]),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if (highlight) Container(margin: const EdgeInsets.only(bottom: 8), padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), decoration: BoxDecoration(color: const Color(0xFF0E7C54), borderRadius: BorderRadius.circular(999)), child: const Text('Recommended', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700))),
+            Text(plan.name, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Color(0xFF111827))),
+            const SizedBox(height: 2),
+            Text(plan.bestFor, style: const TextStyle(fontSize: 12, color: Color(0xFF4B5563))),
+          ])),
+          if (active) Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: const Color(0xFFE6F5EF), borderRadius: BorderRadius.circular(999)), child: const Text('Active', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF0E7C54)))),
+        ]),
+        const SizedBox(height: 12),
+        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Text(plan.monthlyPriceLabel, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: Color(0xFF111827))),
+          const SizedBox(width: 4),
+          const Padding(padding: EdgeInsets.only(bottom: 4), child: Text('/month', style: TextStyle(fontSize: 13, color: Color(0xFF4B5563)))),
+        ]),
+        if (plan.priceNote != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(plan.priceNote!, style: const TextStyle(fontSize: 11, color: Color(0xFF667085)))),
+        const SizedBox(height: 14),
+        ...plan.features.map((f) => _Bullet(f)),
+        const SizedBox(height: 14),
+        SizedBox(width: double.infinity, height: 48, child: active
+          ? OutlinedButton(onPressed: null, style: OutlinedButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))), child: const Text('Current plan'))
+          : ElevatedButton(onPressed: onSelect, style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0E7C54), foregroundColor: Colors.white, elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))), child: Text(plan.id == PlanId.enterprise ? 'Contact / Choose Enterprise' : 'Choose ${plan.name}'))),
+      ]),
+    );
+  }
+}
+
+class _Bullet extends StatelessWidget {
+  const _Bullet(this.text);
+  final String text;
+  @override
+  Widget build(BuildContext context) {
+    return Padding(padding: const EdgeInsets.only(bottom: 8), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [const Padding(padding: EdgeInsets.only(top: 1), child: Icon(Icons.check_circle_rounded, size: 16, color: Color(0xFF0E7C54))), const SizedBox(width: 10), Expanded(child: Text(text, style: const TextStyle(fontSize: 12, color: Color(0xFF4B5563), height: 1.45)))]));
   }
 }

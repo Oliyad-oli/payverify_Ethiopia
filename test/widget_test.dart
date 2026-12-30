@@ -31,7 +31,7 @@ void main() {
   ) async {
     await tester.pumpWidget(await buildApp(seenOnboarding: false));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 1300));
+    await tester.pump(const Duration(milliseconds: 3000));
     await tester.pumpAndSettle();
 
     expect(find.text('Verify Every Payment'), findsOneWidget);
@@ -43,7 +43,7 @@ void main() {
   ) async {
     await tester.pumpWidget(await buildApp(seenOnboarding: true));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 1300));
+    await tester.pump(const Duration(milliseconds: 3000));
     await tester.pumpAndSettle();
 
     expect(find.text('Welcome back'), findsOneWidget);
@@ -55,7 +55,7 @@ void main() {
   ) async {
     await tester.pumpWidget(await buildApp(seenOnboarding: false));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 1300));
+    await tester.pump(const Duration(milliseconds: 3000));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Skip').first);
@@ -105,7 +105,7 @@ void main() {
   ) async {
     await tester.pumpWidget(await buildApp(seenOnboarding: true));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 1300));
+    await tester.pump(const Duration(milliseconds: 3000));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Owner').first);
@@ -130,7 +130,7 @@ void main() {
   ) async {
     await tester.pumpWidget(await buildApp(seenOnboarding: true));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 1300));
+    await tester.pump(const Duration(milliseconds: 3000));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Cashier').first);
@@ -150,7 +150,7 @@ void main() {
   ) async {
     await tester.pumpWidget(await buildApp(seenOnboarding: true));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 1300));
+    await tester.pump(const Duration(milliseconds: 3000));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Manager').first);
@@ -169,7 +169,7 @@ void main() {
   ) async {
     await tester.pumpWidget(await buildApp(seenOnboarding: true));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 1300));
+    await tester.pump(const Duration(milliseconds: 3000));
     await tester.pumpAndSettle();
 
     await tester.ensureVisible(find.text('Create account'));

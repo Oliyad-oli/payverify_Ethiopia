@@ -12,6 +12,7 @@ import '../../domain/models/staff_member.dart';
 import '../../domain/models/user_role.dart';
 import '../../shared/providers/management_provider.dart';
 import '../../shared/providers/payments_provider.dart';
+import '../../shared/providers/subscription_provider.dart';
 
 class ManagementScreen extends ConsumerStatefulWidget {
   const ManagementScreen({super.key, required this.user});
@@ -46,7 +47,12 @@ class _BranchesPanel extends ConsumerWidget {
     final staff = ref.watch(staffProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Align(alignment: Alignment.centerRight, child: ElevatedButton.icon(onPressed: () => _openBranchForm(context, ref), icon: const Icon(Icons.add), label: const Text('Add branch'))),
+      Align(alignment: Alignment.centerRight, child: ElevatedButton.icon(onPressed: () {
+        final sub = ref.read(subscriptionProvider.notifier);
+        final msg = sub.branchLimitMessage(branches.length);
+        if (msg != null) { showDialog<void>(context: context, builder: (ctx)=>AlertDialog(title: const Text('Plan limit reached'), content: Text(msg), actions:[TextButton(onPressed: ()=>Navigator.pop(ctx), child: const Text('OK'))])); return; }
+        _openBranchForm(context, ref);
+      }, icon: const Icon(Icons.add), label: const Text('Add branch'))),
       const SizedBox(height: 10),
       ...branches.map((b) {
         final total = payments.where((p)=>p.branchId==b.id).fold<double>(0,(s,p)=>s+p.amount);
@@ -99,7 +105,13 @@ class _StaffPanel extends ConsumerWidget {
     final branches = ref.watch(branchesProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Align(alignment: Alignment.centerRight, child: ElevatedButton.icon(onPressed: () => _openStaffForm(context, ref, branches), icon: const Icon(Icons.person_add_alt_1), label: const Text('Add staff'))),
+      Align(alignment: Alignment.centerRight, child: ElevatedButton.icon(onPressed: () {
+        final sub = ref.read(subscriptionProvider.notifier);
+        final currentCashiers = staff.where((s)=>s.role == UserRole.cashier).length;
+        final msg = sub.cashierLimitMessage(currentCashiers);
+        if (msg != null) { showDialog<void>(context: context, builder: (ctx)=>AlertDialog(title: const Text('Plan limit reached'), content: Text(msg), actions:[TextButton(onPressed: ()=>Navigator.pop(ctx), child: const Text('OK'))])); return; }
+        _openStaffForm(context, ref, branches);
+      }, icon: const Icon(Icons.person_add_alt_1), label: const Text('Add staff'))),
       const SizedBox(height: 10),
       if (staff.isEmpty) const AppCard(padding: EdgeInsets.all(8), child: EmptyState(icon: Icons.group_outlined, title: 'No staff', message: 'Add staff members to manage access.'))
       else ...staff.map((s)=>Padding(padding: const EdgeInsets.only(bottom:10), child: AppCard(padding: const EdgeInsets.all(14), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children:[
